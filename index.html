@@ -15,11 +15,11 @@
 </head>
 <body>
   <div class="container">
-    <!-- PAGE 1: KOLEKSI -->
-    <section class="app-page active" id="page-koleksi">
+    <!-- PAGE KATALOG (ALL / PER MEREK) -->
+    <section class="app-page active" id="page-catalog">
       <header class="page-header">
-        <h1>Koleksi Saya</h1>
-        <p>Rak pajangan &amp; catatan pengeluaran hobi</p>
+        <h1 id="catalog-page-title">Semua Koleksi</h1>
+        <p id="catalog-page-sub">Seluruh Gundam, Action Figure &amp; Diecast</p>
       </header>
 
       <div class="kpi-grid two-col-kpi">
@@ -28,62 +28,33 @@
           <strong class="kpi-value" id="kpi-spent">Rp 0</strong>
           <span class="kpi-sub" id="kpi-owned-count">0 item terkumpul</span>
         </div>
-        <div class="kpi-card pastel-mint jelly-hover">
-          <span class="kpi-label">Filter Aktif</span>
-          <strong class="kpi-value" id="kpi-koleksi-visible">0 Item</strong>
-          <span class="kpi-sub" id="kpi-koleksi-sub">Subtotal: Rp 0</span>
-        </div>
-      </div>
-
-      <div class="controls-panel">
-        <div class="search-row">
-          <input type="text" id="search-koleksi" placeholder="Cari koleksi, skala, catatan..." />
-          <button class="add-fab-inline pastel-blue-btn jelly" onclick="openAddModal('Koleksi')">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Tambah
-          </button>
-        </div>
-        <div class="brand-pills" id="pills-koleksi"></div>
-      </div>
-
-      <main class="catalog-grid" id="grid-koleksi"></main>
-    </section>
-
-    <!-- PAGE 2: WISHLIST -->
-    <section class="app-page" id="page-wishlist" hidden>
-      <header class="page-header">
-        <h1>Wishlist Hunting</h1>
-        <p>Daftar incaran &amp; estimasi budget berikutnya</p>
-      </header>
-
-      <div class="kpi-grid two-col-kpi">
         <div class="kpi-card pastel-peach jelly-hover">
-          <span class="kpi-label">Estimasi Budget Wishlist</span>
+          <span class="kpi-label">Budget Wishlist</span>
           <strong class="kpi-value" id="kpi-wishlist">Rp 0</strong>
           <span class="kpi-sub" id="kpi-wishlist-count">0 item target</span>
         </div>
-        <div class="kpi-card pastel-lavender jelly-hover">
-          <span class="kpi-label">Filter Aktif</span>
-          <strong class="kpi-value" id="kpi-wish-visible">0 Item</strong>
-          <span class="kpi-sub" id="kpi-wish-sub">Subtotal: Rp 0</span>
-        </div>
       </div>
 
       <div class="controls-panel">
+        <div class="status-switch" id="status-switch">
+          <button type="button" class="switch-btn active jelly" data-status="Semua">Semua</button>
+          <button type="button" class="switch-btn jelly" data-status="Koleksi">Koleksi</button>
+          <button type="button" class="switch-btn jelly" data-status="Wishlist">Wishlist</button>
+        </div>
+
         <div class="search-row">
-          <input type="text" id="search-wishlist" placeholder="Cari wishlist incaran..." />
-          <button class="add-fab-inline pastel-peach-btn jelly" onclick="openAddModal('Wishlist')">
+          <input type="text" id="search-input" placeholder="Cari nama, skala, atau catatan..." />
+          <button type="button" class="add-fab-inline pastel-blue-btn jelly" onclick="openAddModal()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             Tambah
           </button>
         </div>
-        <div class="brand-pills" id="pills-wishlist"></div>
       </div>
 
-      <main class="catalog-grid" id="grid-wishlist"></main>
+      <main class="catalog-grid" id="catalog-grid"></main>
     </section>
 
-    <!-- PAGE 3: PENGATURAN -->
+    <!-- PAGE PENGATURAN -->
     <section class="app-page" id="page-settings" hidden>
       <header class="page-header">
         <h1>Pengaturan</h1>
@@ -138,21 +109,8 @@
     </section>
   </div>
 
-  <!-- BOTTOM NAVIGATION BAR -->
-  <nav class="bottom-nav" aria-label="Navigasi Utama">
-    <button class="nav-item active jelly" data-target="page-koleksi">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
-      <span>Koleksi</span>
-    </button>
-    <button class="nav-item jelly" data-target="page-wishlist">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-      <span>Wishlist</span>
-    </button>
-    <button class="nav-item jelly" data-target="page-settings">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      <span>Pengaturan</span>
-    </button>
-  </nav>
+  <!-- BOTTOM NAVIGATION BAR (ALL + TIAP MEREK + PENGATURAN) -->
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Navigasi Halaman"></nav>
 
   <!-- MODAL TAMBAH / EDIT ITEM -->
   <div class="modal-backdrop" id="item-modal" hidden>
