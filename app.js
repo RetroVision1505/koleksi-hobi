@@ -1,8 +1,22 @@
-const STORAGE_KEY = 'koleksi_hobi_data_v1';
+const STORAGE_ITEMS_KEY = 'koleksi_hobi_items_v2';
+const STORAGE_BRANDS_KEY = 'koleksi_hobi_brands_v2';
+
+const DEFAULT_BRANDS = [
+  'Hot Wheels',
+  'Jada',
+  'Majorette',
+  'Mini GT',
+  'Gundam',
+  'Action Figure'
+];
+
 let allItems = [];
-let activeStatus = 'Semua';
-let activeBrand = 'Semua';
-let searchQuery = '';
+let allBrands = [...DEFAULT_BRANDS];
+
+let brandFilterKoleksi = 'Semua';
+let brandFilterWishlist = 'Semua';
+let searchKoleksi = '';
+let searchWishlist = '';
 let deferredPrompt = null;
 
 const formatRupiah = (angka) =>
@@ -16,43 +30,170 @@ function showToast(msg) {
   const toast = document.getElementById('toast');
   toast.textContent = msg;
   toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 2600);
+  setTimeout(() => toast.classList.remove('show'), 2500);
 }
 
-function saveToStorage() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(allItems));
+function saveAllState() {
+  localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(allItems));
+  localStorage.setItem(STORAGE_BRANDS_KEY, JSON.stringify(allBrands));
+  refreshAllViews();
+}
+
+function refreshAllViews() {
+  renderBrandUI();
   updateGlobalKPIs();
-  renderCatalog();
+  renderSection('Koleksi');
+  renderSection('Wishlist');
 }
 
-async function initCatalog() {
-  // Daftarkan Service Worker untuk PWA
+async function initApp() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved) {
+  // Load Merek
+  const savedBrands = localStorage.getItem(STORAGE_BRANDS_KEY);
+  if (savedBrands) {
     try {
-      allItems = JSON.parse(saved);
-      updateGlobalKPIs();
-      renderCatalog();
+      const parsed = JSON.parse(savedBrands);
+      if (Array.isArray(parsed) && parsed.length > 0) allBrands = parsed;
+    } catch (_) {}
+  }
+
+  // Load Item
+  const savedItems = localStorage.getItem(STORAGE_ITEMS_KEY);
+  if (savedItems) {
+    try {
+      allItems = JSON.parse(savedItems);
+      refreshAllViews();
       return;
     } catch (_) {}
   }
 
-  // Fallback load data awal dari data.json jika localStorage masih kosong
+  // Fallback load dari data.json (jika ada isi awal)
   try {
     const res = await fetch('data.json');
-    allItems = await res.json();
-    saveToStorage();
-  } catch (err) {
+    const data = await res.json();
+    if (Array.isArray(data)) {
+      allItems = data;
+    } else if (data && Array.isArray(data.items)) {
+      allItems = data.items;
+      if (Array.isArray(data.brands) && data.brands.length > 0) {
+        allBrands = data.brands;
+      }
+    }
+  } catch (_) {
     allItems = [];
-    updateGlobalKPIs();
-    renderCatalog();
   }
+
+  saveAllState();
 }
 
+/* ==================== NAVIGASI PAGE ==================== */
+document.querySelectorAll('.nav-item').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const targetId = btn.dataset.target;
+
+    document.querySelectorAll('.nav-item').forEach((n) => n.classList.remove('active'));
+    btn.classList.add('active');
+
+    document.querySelectorAll('.app-page').forEach((page) => {
+      page.hidden = page.id !== targetId;
+    });
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+/* ==================== RENDER MEREK DINAMIS ==================== */
+function renderBrandUI() {
+  // 1. Pills di Page Koleksi
+  const pillsKoleksi = document.getElementById('pills-koleksi');
+  if (!allBrands.includes(brandFilterKoleksi)) brandFilterKoleksi = 'Semua';
+  pillsKoleksi.innerHTML = ['Semua', ...allBrands]
+    .map(
+      (b) =>
+        `<button class="pill-btn jelly ${brandFilterKoleksi === b ? 'active' : ''}" data-brand="${b}">${b === 'Semua' ? 'Semua Merek' : b}</button>`
+    )
+    .join('');
+
+  // 2. Pills di Page Wishlist
+  const pillsWishlist = document.getElementById('pills-wishlist');
+  if (!allBrands.includes(brandFilterWishlist)) brandFilterWishlist = 'Semua';
+  pillsWishlist.innerHTML = ['Semua', ...allBrands]
+    .map(
+      (b) =>
+        `<button class="pill-btn jelly ${brandFilterWishlist === b ? 'active' : ''}" data-brand="${b}">${b === 'Semua' ? 'Semua Merek' : b}</button>`
+    )
+    .join('');
+
+  // 3. Chip pilihan merek di Modal Tambah/Edit
+  const formChips = document.getElementById('form-brand-chips');
+  formChips.innerHTML = allBrands
+    .map(
+      (b, idx) =>
+        `<button type="button" class="chip-btn jelly ${idx === 0 ? 'active' : ''}" data-value="${b}">${b}</button>`
+    )
+    .join('');
+
+  // 4. Daftar kelola merek di Page Pengaturan
+  const manageList = document.getElementById('brand-manage-list');
+  manageList.innerHTML = allBrands
+    .map(
+      (b) => `
+      <span class="brand-tag">
+        ${b}
+        <button type="button" title="Hapus merek" onclick="removeBrand('${b.replace(/'/g, "\\'")}')">&times;</button>
+      </span>
+    `
+    )
+    .join('');
+}
+
+document.getElementById('pills-koleksi').addEventListener('click', (e) => {
+  if (!e.target.classList.contains('pill-btn')) return;
+  brandFilterKoleksi = e.target.dataset.brand;
+  renderBrandUI();
+  renderSection('Koleksi');
+});
+
+document.getElementById('pills-wishlist').addEventListener('click', (e) => {
+  if (!e.target.classList.contains('pill-btn')) return;
+  brandFilterWishlist = e.target.dataset.brand;
+  renderBrandUI();
+  renderSection('Wishlist');
+});
+
+// Tambah & Hapus Merek di Pengaturan
+document.getElementById('brand-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = document.getElementById('new-brand-input');
+  const val = input.value.trim();
+  if (!val) return;
+
+  const exists = allBrands.some((b) => b.toLowerCase() === val.toLowerCase());
+  if (exists) {
+    showToast('Merek sudah ada di daftar');
+    return;
+  }
+
+  allBrands.push(val);
+  input.value = '';
+  saveAllState();
+  showToast(`Merek "${val}" ditambahkan`);
+});
+
+window.removeBrand = (brandName) => {
+  if (allBrands.length <= 1) {
+    showToast('Minimal harus ada 1 merek');
+    return;
+  }
+  allBrands = allBrands.filter((b) => b !== brandName);
+  saveAllState();
+  showToast(`Merek "${brandName}" dihapus`);
+};
+
+/* ==================== KPI & CATALOG RENDER ==================== */
 function updateGlobalKPIs() {
   const owned = allItems.filter((i) => i.status === 'Koleksi');
   const wishlist = allItems.filter((i) => i.status === 'Wishlist');
@@ -60,19 +201,21 @@ function updateGlobalKPIs() {
   const totalSpent = owned.reduce((s, i) => s + (Number(i.price) || 0), 0);
   const totalWish = wishlist.reduce((s, i) => s + (Number(i.price) || 0), 0);
 
-  document.getElementById('total-spent').textContent = formatRupiah(totalSpent);
-  document.getElementById('total-owned-count').textContent = `${owned.length} item terkumpul`;
+  document.getElementById('kpi-spent').textContent = formatRupiah(totalSpent);
+  document.getElementById('kpi-owned-count').textContent = `${owned.length} item terkumpul`;
 
-  document.getElementById('total-wishlist').textContent = formatRupiah(totalWish);
-  document.getElementById('total-wishlist-count').textContent = `${wishlist.length} item target`;
+  document.getElementById('kpi-wishlist').textContent = formatRupiah(totalWish);
+  document.getElementById('kpi-wishlist-count').textContent = `${wishlist.length} item target`;
 }
 
-function renderCatalog() {
-  const grid = document.getElementById('catalog-grid');
-  const q = searchQuery.toLowerCase().trim();
+function renderSection(statusType) {
+  const isKoleksi = statusType === 'Koleksi';
+  const grid = document.getElementById(isKoleksi ? 'grid-koleksi' : 'grid-wishlist');
+  const activeBrand = isKoleksi ? brandFilterKoleksi : brandFilterWishlist;
+  const q = (isKoleksi ? searchKoleksi : searchWishlist).toLowerCase().trim();
 
   const filtered = allItems.filter((item) => {
-    const matchStatus = activeStatus === 'Semua' || item.status === activeStatus;
+    const matchStatus = item.status === statusType;
     const matchBrand = activeBrand === 'Semua' || item.brand === activeBrand;
     const matchQuery =
       !q ||
@@ -80,23 +223,25 @@ function renderCatalog() {
       item.brand.toLowerCase().includes(q) ||
       (item.scale && item.scale.toLowerCase().includes(q)) ||
       (item.notes && item.notes.toLowerCase().includes(q));
-
     return matchStatus && matchBrand && matchQuery;
   });
 
   const subtotal = filtered.reduce((s, i) => s + (Number(i.price) || 0), 0);
-  document.getElementById('visible-count').textContent = `${filtered.length} Item`;
-  document.getElementById('visible-subtotal').textContent = `Subtotal: ${formatRupiah(subtotal)}`;
+  document.getElementById(isKoleksi ? 'kpi-koleksi-visible' : 'kpi-wish-visible').textContent = `${filtered.length} Item`;
+  document.getElementById(isKoleksi ? 'kpi-koleksi-sub' : 'kpi-wish-sub').textContent = `Subtotal: ${formatRupiah(subtotal)}`;
 
   if (filtered.length === 0) {
-    grid.innerHTML = '<div class="empty-state">Belum ada item di kategori ini. Klik "Tambah Item" untuk mulai mencatat.</div>';
+    grid.innerHTML = `<div class="empty-state">Belum ada item di ${statusType}. Klik tombol <b>+ Tambah</b> di atas untuk mulai mengisi.</div>`;
     return;
   }
 
   grid.innerHTML = filtered
     .map((item) => {
-      const badgeClass = item.status === 'Koleksi' ? 'badge-koleksi' : 'badge-wishlist';
+      const badgeClass = isKoleksi ? 'badge-koleksi' : 'badge-wishlist';
       const fallbackImg = `https://placehold.co/400x300/e8f1ff/3b82f6?text=${encodeURIComponent(item.brand)}`;
+      const moveBtn = !isKoleksi
+        ? `<button class="mini-btn mini-buy jelly" title="Pindah ke Koleksi" onclick="moveToKoleksi('${item.id}')">Kebeli</button>`
+        : '';
 
       return `
         <article class="item-card jelly-hover">
@@ -114,6 +259,7 @@ function renderCatalog() {
             <div class="item-footer">
               <div class="item-price">${formatRupiah(item.price)}</div>
               <div class="card-actions">
+                ${moveBtn}
                 <button class="mini-btn mini-edit jelly" onclick="editItem('${item.id}')">Edit</button>
                 <button class="mini-btn mini-del jelly" onclick="deleteItem('${item.id}')">Hapus</button>
               </div>
@@ -125,19 +271,34 @@ function renderCatalog() {
     .join('');
 }
 
-// Modal & Form Logic
+document.getElementById('search-koleksi').addEventListener('input', (e) => {
+  searchKoleksi = e.target.value;
+  renderSection('Koleksi');
+});
+
+document.getElementById('search-wishlist').addEventListener('input', (e) => {
+  searchWishlist = e.target.value;
+  renderSection('Wishlist');
+});
+
+/* ==================== MODAL TAMBAH / EDIT ==================== */
 const modal = document.getElementById('item-modal');
 const form = document.getElementById('item-form');
 
 function setChipValue(groupId, value) {
-  document.querySelectorAll(`#${groupId} .chip-btn`).forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.value === value);
+  const chips = document.querySelectorAll(`#${groupId} .chip-btn`);
+  let matched = false;
+  chips.forEach((btn) => {
+    const isMatch = btn.dataset.value === value;
+    btn.classList.toggle('active', isMatch);
+    if (isMatch) matched = true;
   });
+  if (!matched && chips.length > 0) chips[0].classList.add('active');
 }
 
 function getChipValue(groupId) {
   const active = document.querySelector(`#${groupId} .chip-btn.active`);
-  return active ? active.dataset.value : '';
+  return active ? active.dataset.value : allBrands[0];
 }
 
 document.querySelectorAll('.chip-group').forEach((group) => {
@@ -148,14 +309,15 @@ document.querySelectorAll('.chip-group').forEach((group) => {
   });
 });
 
-document.getElementById('btn-open-modal').addEventListener('click', () => {
+window.openAddModal = (defaultStatus = 'Koleksi') => {
   form.reset();
+  renderBrandUI();
   document.getElementById('item-id').value = '';
-  document.getElementById('modal-title').textContent = 'Tambah Item Baru';
-  setChipValue('form-brand-chips', 'Hot Wheels');
-  setChipValue('form-status-chips', 'Koleksi');
+  document.getElementById('modal-title').textContent = `Tambah ke ${defaultStatus}`;
+  setChipValue('form-brand-chips', allBrands[0]);
+  setChipValue('form-status-chips', defaultStatus);
   modal.hidden = false;
-});
+};
 
 document.getElementById('btn-close-modal').addEventListener('click', () => {
   modal.hidden = true;
@@ -182,13 +344,13 @@ form.addEventListener('submit', (e) => {
   if (id) {
     const idx = allItems.findIndex((i) => i.id === id);
     if (idx !== -1) allItems[idx] = payload;
-    showToast('Item berhasil diperbarui');
+    showToast('Item diperbarui');
   } else {
     allItems.unshift(payload);
-    showToast('Item berhasil ditambahkan');
+    showToast(`Ditambahkan ke ${payload.status}`);
   }
 
-  saveToStorage();
+  saveAllState();
   modal.hidden = true;
 });
 
@@ -196,6 +358,7 @@ window.editItem = (id) => {
   const item = allItems.find((i) => i.id === id);
   if (!item) return;
 
+  renderBrandUI();
   document.getElementById('item-id').value = item.id;
   document.getElementById('item-name').value = item.name;
   document.getElementById('item-scale').value = item.scale || '';
@@ -209,23 +372,35 @@ window.editItem = (id) => {
   modal.hidden = false;
 };
 
+window.moveToKoleksi = (id) => {
+  const item = allItems.find((i) => i.id === id);
+  if (!item) return;
+  item.status = 'Koleksi';
+  saveAllState();
+  showToast(`"${item.name}" dipindah ke Koleksi!`);
+};
+
 window.deleteItem = (id) => {
   allItems = allItems.filter((i) => i.id !== id);
-  saveToStorage();
+  saveAllState();
   showToast('Item dihapus');
 };
 
-// Backup & Restore JSON
+/* ==================== BACKUP, RESTORE & RESET ==================== */
 document.getElementById('btn-export-json').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify(allItems, null, 2)], { type: 'application/json' });
+  const backupData = {
+    exportedAt: new Date().toISOString(),
+    brands: allBrands,
+    items: allItems
+  };
+  const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  const dateStr = new Date().toISOString().slice(0, 10);
   a.href = url;
-  a.download = `backup-koleksi-${dateStr}.json`;
+  a.download = `backup-koleksi-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
-  showToast('File backup JSON berhasil diunduh');
+  showToast('Backup JSON berhasil diunduh');
 });
 
 document.getElementById('input-import-json').addEventListener('change', (e) => {
@@ -236,10 +411,18 @@ document.getElementById('input-import-json').addEventListener('change', (e) => {
   reader.onload = (event) => {
     try {
       const imported = JSON.parse(event.target.result);
-      if (!Array.isArray(imported)) throw new Error('Format tidak valid');
-      allItems = imported;
-      saveToStorage();
-      showToast(`Berhasil restore ${imported.length} item!`);
+      if (Array.isArray(imported)) {
+        allItems = imported;
+      } else if (imported && Array.isArray(imported.items)) {
+        allItems = imported.items;
+        if (Array.isArray(imported.brands) && imported.brands.length > 0) {
+          allBrands = imported.brands;
+        }
+      } else {
+        throw new Error('Format tidak dikenali');
+      }
+      saveAllState();
+      showToast(`Berhasil restore ${allItems.length} item!`);
     } catch (_) {
       showToast('File JSON tidak valid');
     }
@@ -248,29 +431,15 @@ document.getElementById('input-import-json').addEventListener('change', (e) => {
   reader.readAsText(file);
 });
 
-// Filter & Search
-document.getElementById('status-tabs').addEventListener('click', (e) => {
-  if (!e.target.classList.contains('tab-btn')) return;
-  document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-  e.target.classList.add('active');
-  activeStatus = e.target.dataset.status;
-  renderCatalog();
+document.getElementById('btn-reset-data').addEventListener('click', () => {
+  if (!confirm('Yakin mau mengosongkan semua data koleksi & wishlist?')) return;
+  allItems = [];
+  allBrands = [...DEFAULT_BRANDS];
+  saveAllState();
+  showToast('Semua data dikosongkan');
 });
 
-document.getElementById('brand-pills').addEventListener('click', (e) => {
-  if (!e.target.classList.contains('pill-btn')) return;
-  document.querySelectorAll('.pill-btn').forEach((b) => b.classList.remove('active'));
-  e.target.classList.add('active');
-  activeBrand = e.target.dataset.brand;
-  renderCatalog();
-});
-
-document.getElementById('search-input').addEventListener('input', (e) => {
-  searchQuery = e.target.value;
-  renderCatalog();
-});
-
-// PWA Install Prompt
+/* ==================== PWA INSTALL ==================== */
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
@@ -285,4 +454,4 @@ document.getElementById('btn-install-pwa').addEventListener('click', async () =>
   document.getElementById('btn-install-pwa').hidden = true;
 });
 
-initCatalog();
+initApp();

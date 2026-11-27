@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#f6f8fb" />
   <title>Katalog Koleksi Hobi</title>
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -13,77 +15,146 @@
 </head>
 <body>
   <div class="container">
-    <header class="page-header">
-      <h1>Katalog Koleksi Hobi</h1>
-      <p>Gundam, Action Figure &amp; Diecast Showcase</p>
+    <!-- PAGE 1: KOLEKSI -->
+    <section class="app-page active" id="page-koleksi">
+      <header class="page-header">
+        <h1>Koleksi Saya</h1>
+        <p>Rak pajangan &amp; catatan pengeluaran hobi</p>
+      </header>
 
-      <div class="header-actions">
-        <button class="action-btn pastel-blue-btn jelly" id="btn-open-modal">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Tambah Item
-        </button>
-        <button class="action-btn pastel-mint-btn jelly" id="btn-export-json">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Backup JSON
-        </button>
-        <label class="action-btn pastel-lavender-btn jelly" for="input-import-json">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          Restore JSON
-        </label>
-        <input type="file" id="input-import-json" accept=".json" hidden />
-        <button class="action-btn pastel-peach-btn jelly" id="btn-install-pwa" hidden>
-          Install App
-        </button>
+      <div class="kpi-grid two-col-kpi">
+        <div class="kpi-card pastel-blue jelly-hover">
+          <span class="kpi-label">Total Pengeluaran</span>
+          <strong class="kpi-value" id="kpi-spent">Rp 0</strong>
+          <span class="kpi-sub" id="kpi-owned-count">0 item terkumpul</span>
+        </div>
+        <div class="kpi-card pastel-mint jelly-hover">
+          <span class="kpi-label">Filter Aktif</span>
+          <strong class="kpi-value" id="kpi-koleksi-visible">0 Item</strong>
+          <span class="kpi-sub" id="kpi-koleksi-sub">Subtotal: Rp 0</span>
+        </div>
       </div>
-    </header>
 
-    <!-- KPI Ringkasan Pengeluaran & Wishlist -->
-    <section class="kpi-grid">
-      <div class="kpi-card pastel-blue jelly-hover">
-        <span class="kpi-label">Total Pengeluaran Koleksi</span>
-        <strong class="kpi-value" id="total-spent">Rp 0</strong>
-        <span class="kpi-sub" id="total-owned-count">0 item terkumpul</span>
+      <div class="controls-panel">
+        <div class="search-row">
+          <input type="text" id="search-koleksi" placeholder="Cari koleksi, skala, catatan..." />
+          <button class="add-fab-inline pastel-blue-btn jelly" onclick="openAddModal('Koleksi')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Tambah
+          </button>
+        </div>
+        <div class="brand-pills" id="pills-koleksi"></div>
       </div>
-      <div class="kpi-card pastel-peach jelly-hover">
-        <span class="kpi-label">Estimasi Budget Wishlist</span>
-        <strong class="kpi-value" id="total-wishlist">Rp 0</strong>
-        <span class="kpi-sub" id="total-wishlist-count">0 item target</span>
-      </div>
-      <div class="kpi-card pastel-mint jelly-hover">
-        <span class="kpi-label">Filter Aktif</span>
-        <strong class="kpi-value" id="visible-count">0 Item</strong>
-        <span class="kpi-sub" id="visible-subtotal">Subtotal: Rp 0</span>
-      </div>
+
+      <main class="catalog-grid" id="grid-koleksi"></main>
     </section>
 
-    <!-- Kontrol Filter & Pencarian -->
-    <section class="controls-panel">
-      <div class="status-tabs" id="status-tabs">
-        <button class="tab-btn active jelly" data-status="Semua">Semua</button>
-        <button class="tab-btn jelly" data-status="Koleksi">Koleksi</button>
-        <button class="tab-btn jelly" data-status="Wishlist">Wishlist</button>
+    <!-- PAGE 2: WISHLIST -->
+    <section class="app-page" id="page-wishlist" hidden>
+      <header class="page-header">
+        <h1>Wishlist Hunting</h1>
+        <p>Daftar incaran &amp; estimasi budget berikutnya</p>
+      </header>
+
+      <div class="kpi-grid two-col-kpi">
+        <div class="kpi-card pastel-peach jelly-hover">
+          <span class="kpi-label">Estimasi Budget Wishlist</span>
+          <strong class="kpi-value" id="kpi-wishlist">Rp 0</strong>
+          <span class="kpi-sub" id="kpi-wishlist-count">0 item target</span>
+        </div>
+        <div class="kpi-card pastel-lavender jelly-hover">
+          <span class="kpi-label">Filter Aktif</span>
+          <strong class="kpi-value" id="kpi-wish-visible">0 Item</strong>
+          <span class="kpi-sub" id="kpi-wish-sub">Subtotal: Rp 0</span>
+        </div>
       </div>
 
-      <div class="search-box">
-        <input type="text" id="search-input" placeholder="Cari nama item, skala, atau catatan..." />
+      <div class="controls-panel">
+        <div class="search-row">
+          <input type="text" id="search-wishlist" placeholder="Cari wishlist incaran..." />
+          <button class="add-fab-inline pastel-peach-btn jelly" onclick="openAddModal('Wishlist')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Tambah
+          </button>
+        </div>
+        <div class="brand-pills" id="pills-wishlist"></div>
       </div>
 
-      <div class="brand-pills" id="brand-pills">
-        <button class="pill-btn active jelly" data-brand="Semua">Semua Brand</button>
-        <button class="pill-btn jelly" data-brand="Hot Wheels">Hot Wheels</button>
-        <button class="pill-btn jelly" data-brand="Jada">Jada</button>
-        <button class="pill-btn jelly" data-brand="Majorette">Majorette</button>
-        <button class="pill-btn jelly" data-brand="Mini GT">Mini GT</button>
-        <button class="pill-btn jelly" data-brand="Gundam">Gundam</button>
-        <button class="pill-btn jelly" data-brand="Action Figure">Action Figure</button>
-      </div>
+      <main class="catalog-grid" id="grid-wishlist"></main>
     </section>
 
-    <!-- Grid Katalog -->
-    <main class="catalog-grid" id="catalog-grid"></main>
+    <!-- PAGE 3: PENGATURAN -->
+    <section class="app-page" id="page-settings" hidden>
+      <header class="page-header">
+        <h1>Pengaturan</h1>
+        <p>Kelola daftar merek, backup JSON &amp; aplikasi</p>
+      </header>
+
+      <!-- Kelola Merek -->
+      <div class="settings-card">
+        <h2>Daftar Merek / Kategori</h2>
+        <p class="settings-desc">Tambahkan merek diecast atau figure lain (misal: Tomica, Tarmac, Blokees, SHF).</p>
+
+        <form id="brand-form" class="brand-add-row">
+          <input type="text" id="new-brand-input" placeholder="Nama merek baru..." required />
+          <button type="submit" class="action-btn pastel-blue-btn jelly">Tambah</button>
+        </form>
+
+        <div class="brand-manage-list" id="brand-manage-list"></div>
+      </div>
+
+      <!-- Backup & Restore JSON -->
+      <div class="settings-card">
+        <h2>Backup &amp; Restore Data</h2>
+        <p class="settings-desc">Simpan cadangan seluruh item dan daftar merek ke file JSON, atau pulihkan dari file lama.</p>
+
+        <div class="settings-btn-group">
+          <button class="action-btn pastel-mint-btn jelly" id="btn-export-json">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export Backup JSON
+          </button>
+
+          <label class="action-btn pastel-lavender-btn jelly" for="input-import-json">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import / Restore JSON
+          </label>
+          <input type="file" id="input-import-json" accept=".json" hidden />
+        </div>
+      </div>
+
+      <!-- Aplikasi & Reset -->
+      <div class="settings-card">
+        <h2>Aplikasi</h2>
+        <p class="settings-desc">Pasang aplikasi ke layar utama HP agar bisa dibuka layar penuh secara offline.</p>
+        <div class="settings-btn-group">
+          <button class="action-btn pastel-blue-btn jelly" id="btn-install-pwa" hidden>
+            Install ke Layar Utama HP
+          </button>
+          <button class="action-btn pastel-rose-btn jelly" id="btn-reset-data">
+            Kosongkan Semua Data
+          </button>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <!-- Modal Tambah / Edit Item -->
+  <!-- BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav" aria-label="Navigasi Utama">
+    <button class="nav-item active jelly" data-target="page-koleksi">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Koleksi</span>
+    </button>
+    <button class="nav-item jelly" data-target="page-wishlist">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span>Wishlist</span>
+    </button>
+    <button class="nav-item jelly" data-target="page-settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Pengaturan</span>
+    </button>
+  </nav>
+
+  <!-- MODAL TAMBAH / EDIT ITEM -->
   <div class="modal-backdrop" id="item-modal" hidden>
     <div class="modal-card">
       <h2 id="modal-title">Tambah Item Baru</h2>
@@ -95,31 +166,20 @@
           <input type="text" id="item-name" placeholder="Contoh: Toyota Supra F&F" required />
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label>Brand / Kategori</label>
-            <div class="chip-group" id="form-brand-chips">
-              <button type="button" class="chip-btn active jelly" data-value="Hot Wheels">Hot Wheels</button>
-              <button type="button" class="chip-btn jelly" data-value="Jada">Jada</button>
-              <button type="button" class="chip-btn jelly" data-value="Majorette">Majorette</button>
-              <button type="button" class="chip-btn jelly" data-value="Mini GT">Mini GT</button>
-              <button type="button" class="chip-btn jelly" data-value="Gundam">Gundam</button>
-              <button type="button" class="chip-btn jelly" data-value="Action Figure">Action Figure</button>
-            </div>
+        <div class="form-group">
+          <label>Merek / Kategori</label>
+          <div class="chip-group" id="form-brand-chips"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Status</label>
+          <div class="chip-group" id="form-status-chips">
+            <button type="button" class="chip-btn active jelly" data-value="Koleksi">Koleksi</button>
+            <button type="button" class="chip-btn jelly" data-value="Wishlist">Wishlist</button>
           </div>
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label>Status</label>
-            <div class="chip-group" id="form-status-chips">
-              <button type="button" class="chip-btn active jelly" data-value="Koleksi">Koleksi</button>
-              <button type="button" class="chip-btn jelly" data-value="Wishlist">Wishlist</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-row two-col">
+        <div class="two-col">
           <div class="form-group">
             <label for="item-scale">Skala / Grade</label>
             <input type="text" id="item-scale" placeholder="1/64 atau HG 1/144" />
@@ -132,7 +192,7 @@
 
         <div class="form-group">
           <label for="item-image">Path / URL Foto (Opsional)</label>
-          <input type="text" id="item-image" placeholder="images/diecast/supra.jpg atau URL foto" />
+          <input type="text" id="item-image" placeholder="supra.jpg atau URL foto" />
         </div>
 
         <div class="form-group">
