@@ -15,23 +15,67 @@
 </head>
 <body>
   <div class="container">
-    <!-- PAGE KATALOG (ALL / PER MEREK) -->
-    <section class="app-page active" id="page-catalog">
-      <header class="page-header">
-        <h1 id="catalog-page-title">Semua Koleksi</h1>
-        <p id="catalog-page-sub">Seluruh Gundam, Action Figure &amp; Diecast</p>
-      </header>
+    <!-- PAGE 1: DASHBOARD UTAMA (KPI + TILE MEREK) -->
+    <section class="app-page active" id="page-dashboard">
+      <div class="hero-banner">
+        <div class="hero-content">
+          <h1>Koleksi Hobi</h1>
+          <p>Ringkasan pengeluaran &amp; rak tiap merek</p>
+        </div>
+      </div>
 
       <div class="kpi-grid two-col-kpi">
         <div class="kpi-card pastel-blue jelly-hover">
           <span class="kpi-label">Total Pengeluaran</span>
-          <strong class="kpi-value" id="kpi-spent">Rp 0</strong>
-          <span class="kpi-sub" id="kpi-owned-count">0 item terkumpul</span>
+          <strong class="kpi-value" id="dash-spent">Rp 0</strong>
+          <span class="kpi-sub" id="dash-owned-count">0 item terkumpul</span>
         </div>
         <div class="kpi-card pastel-peach jelly-hover">
           <span class="kpi-label">Budget Wishlist</span>
-          <strong class="kpi-value" id="kpi-wishlist">Rp 0</strong>
-          <span class="kpi-sub" id="kpi-wishlist-count">0 item target</span>
+          <strong class="kpi-value" id="dash-wishlist">Rp 0</strong>
+          <span class="kpi-sub" id="dash-wishlist-count">0 item target</span>
+        </div>
+      </div>
+
+      <div class="section-head-row">
+        <h2 class="section-title">Pilih Rak Merek</h2>
+        <button type="button" class="add-fab-inline pastel-blue-btn jelly" onclick="openAddModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Tambah Item
+        </button>
+      </div>
+
+      <div class="brand-tiles-grid" id="brand-tiles-grid"></div>
+    </section>
+
+    <!-- PAGE DETAIL MEREK (DIBUKA SAAT KLIK TILE) -->
+    <section class="app-page" id="page-brand-detail" hidden>
+      <div class="detail-top-bar">
+        <button type="button" class="back-btn jelly" id="btn-back-dashboard">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          Dashboard
+        </button>
+        <button type="button" class="add-fab-inline pastel-blue-btn jelly" onclick="openAddModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Tambah
+        </button>
+      </div>
+
+      <header class="page-header">
+        <h1 id="detail-title">Hot Wheels</h1>
+        <p id="detail-sub">Koleksi &amp; wishlist</p>
+      </header>
+
+      <div class="kpi-grid two-col-kpi">
+        <div class="kpi-card pastel-blue">
+          <span class="kpi-label">Keluar Duit</span>
+          <strong class="kpi-value" id="detail-spent">Rp 0</strong>
+          <span class="kpi-sub" id="detail-owned-count">0 item</span>
+        </div>
+        <div class="kpi-card pastel-peach">
+          <span class="kpi-label">Wishlist</span>
+          <strong class="kpi-value" id="detail-wishlist">Rp 0</strong>
+          <span class="kpi-sub" id="detail-wishlist-count">0 target</span>
         </div>
       </div>
 
@@ -44,31 +88,71 @@
 
         <div class="search-row">
           <input type="text" id="search-input" placeholder="Cari nama, skala, atau catatan..." />
-          <button type="button" class="add-fab-inline pastel-blue-btn jelly" onclick="openAddModal()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Tambah
-          </button>
         </div>
       </div>
 
       <main class="catalog-grid" id="catalog-grid"></main>
     </section>
 
-    <!-- PAGE PENGATURAN -->
+    <!-- PAGE 2: RINCIAN KELUAR DUIT -->
+    <section class="app-page" id="page-expenses" hidden>
+      <header class="page-header">
+        <h1>Rincian Keluar Duit</h1>
+        <p>Rekap pengeluaran hobi per merek &amp; item</p>
+      </header>
+
+      <div class="kpi-grid two-col-kpi">
+        <div class="kpi-card pastel-mint">
+          <span class="kpi-label">Total Sudah Keluar</span>
+          <strong class="kpi-value" id="exp-total">Rp 0</strong>
+          <span class="kpi-sub" id="exp-count">0 item dibeli</span>
+        </div>
+        <div class="kpi-card pastel-lavender">
+          <span class="kpi-label">Rata-rata / Item</span>
+          <strong class="kpi-value" id="exp-avg">Rp 0</strong>
+          <span class="kpi-sub" id="exp-top-brand">Terbanyak: -</span>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h2>Porsi Pengeluaran per Merek</h2>
+        <div class="breakdown-list" id="expense-breakdown"></div>
+      </div>
+
+      <div class="settings-card">
+        <h2>Daftar Belanja (Termahal ke Termurah)</h2>
+        <div class="expense-history-list" id="expense-history"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: PENGATURAN -->
     <section class="app-page" id="page-settings" hidden>
       <header class="page-header">
         <h1>Pengaturan</h1>
-        <p>Kelola daftar merek, backup JSON &amp; aplikasi</p>
+        <p>Kelola tema, daftar merek, backup JSON &amp; aplikasi</p>
       </header>
+
+      <!-- Tema Tampilan -->
+      <div class="settings-card">
+        <h2>Tema Tampilan</h2>
+        <p class="settings-desc">Pilih mode terang atau gelap agar nyaman di mata.</p>
+        <div class="status-switch two-col-switch" id="theme-switch">
+          <button type="button" class="switch-btn active jelly" data-theme="light">Light Mode</button>
+          <button type="button" class="switch-btn jelly" data-theme="dark">Dark Mode</button>
+        </div>
+      </div>
 
       <!-- Kelola Merek -->
       <div class="settings-card">
         <h2>Daftar Merek / Kategori</h2>
         <p class="settings-desc">Tambahkan merek diecast atau figure lain (misal: Tomica, Tarmac, Blokees, SHF).</p>
 
-        <form id="brand-form" class="brand-add-row">
-          <input type="text" id="new-brand-input" placeholder="Nama merek baru..." required />
-          <button type="submit" class="action-btn pastel-blue-btn jelly">Tambah</button>
+        <form id="brand-form" class="brand-add-stack">
+          <div class="brand-add-row">
+            <input type="text" id="new-brand-input" placeholder="Nama merek (misal: Tomica)" required />
+            <button type="submit" class="action-btn pastel-blue-btn jelly">Tambah</button>
+          </div>
+          <input type="text" id="new-brand-logo" placeholder="Nama file / URL logo (opsional, misal: tomica.png)" />
         </form>
 
         <div class="brand-manage-list" id="brand-manage-list"></div>
@@ -109,8 +193,21 @@
     </section>
   </div>
 
-  <!-- BOTTOM NAVIGATION BAR (ALL + TIAP MEREK + PENGATURAN) -->
-  <nav class="bottom-nav" id="bottom-nav" aria-label="Navigasi Halaman"></nav>
+  <!-- BOTTOM NAVIGATION BAR (3 MENU UTAMA) -->
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Navigasi Utama">
+    <button type="button" class="nav-item active jelly" data-tab="page-dashboard">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Dashboard</span>
+    </button>
+    <button type="button" class="nav-item jelly" data-tab="page-expenses">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span>Rincian</span>
+    </button>
+    <button type="button" class="nav-item jelly" data-tab="page-settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Pengaturan</span>
+    </button>
+  </nav>
 
   <!-- MODAL TAMBAH / EDIT ITEM -->
   <div class="modal-backdrop" id="item-modal" hidden>
@@ -149,8 +246,19 @@
         </div>
 
         <div class="form-group">
-          <label for="item-image">Path / URL Foto (Opsional)</label>
-          <input type="text" id="item-image" placeholder="supra.jpg atau URL foto" />
+          <label>Foto Item (Opsional)</label>
+          <div class="image-picker-box">
+            <img id="item-image-preview" class="image-preview" alt="Preview foto" hidden />
+            <div class="image-picker-actions">
+              <label class="action-btn pastel-lavender-btn jelly" for="item-image-file">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                Pilih dari File / Galeri
+              </label>
+              <button type="button" class="action-btn pastel-rose-btn jelly" id="btn-clear-image" hidden>Hapus</button>
+            </div>
+            <input type="file" id="item-image-file" accept="image/*" hidden />
+            <input type="text" id="item-image" placeholder="Atau tempel URL / nama file (supra.jpg)" />
+          </div>
         </div>
 
         <div class="form-group">

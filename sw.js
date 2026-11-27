@@ -1,4 +1,4 @@
-const CACHE_NAME = 'koleksi-hobi-v1';
+const CACHE_NAME = 'koleksi-hobi-v8';
 const ASSETS = [
   './',
   './index.html',
