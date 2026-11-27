@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f8fb" />
+  <title>Katalog Koleksi Hobi</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <h1>Katalog Koleksi Hobi</h1>
+      <p>Gundam, Action Figure &amp; Diecast Showcase</p>
+
+      <div class="header-actions">
+        <button class="action-btn pastel-blue-btn jelly" id="btn-open-modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Tambah Item
+        </button>
+        <button class="action-btn pastel-mint-btn jelly" id="btn-export-json">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Backup JSON
+        </button>
+        <label class="action-btn pastel-lavender-btn jelly" for="input-import-json">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Restore JSON
+        </label>
+        <input type="file" id="input-import-json" accept=".json" hidden />
+        <button class="action-btn pastel-peach-btn jelly" id="btn-install-pwa" hidden>
+          Install App
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Ringkasan Pengeluaran & Wishlist -->
+    <section class="kpi-grid">
+      <div class="kpi-card pastel-blue jelly-hover">
+        <span class="kpi-label">Total Pengeluaran Koleksi</span>
+        <strong class="kpi-value" id="total-spent">Rp 0</strong>
+        <span class="kpi-sub" id="total-owned-count">0 item terkumpul</span>
+      </div>
+      <div class="kpi-card pastel-peach jelly-hover">
+        <span class="kpi-label">Estimasi Budget Wishlist</span>
+        <strong class="kpi-value" id="total-wishlist">Rp 0</strong>
+        <span class="kpi-sub" id="total-wishlist-count">0 item target</span>
+      </div>
+      <div class="kpi-card pastel-mint jelly-hover">
+        <span class="kpi-label">Filter Aktif</span>
+        <strong class="kpi-value" id="visible-count">0 Item</strong>
+        <span class="kpi-sub" id="visible-subtotal">Subtotal: Rp 0</span>
+      </div>
+    </section>
+
+    <!-- Kontrol Filter & Pencarian -->
+    <section class="controls-panel">
+      <div class="status-tabs" id="status-tabs">
+        <button class="tab-btn active jelly" data-status="Semua">Semua</button>
+        <button class="tab-btn jelly" data-status="Koleksi">Koleksi</button>
+        <button class="tab-btn jelly" data-status="Wishlist">Wishlist</button>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="Cari nama item, skala, atau catatan..." />
+      </div>
+
+      <div class="brand-pills" id="brand-pills">
+        <button class="pill-btn active jelly" data-brand="Semua">Semua Brand</button>
+        <button class="pill-btn jelly" data-brand="Hot Wheels">Hot Wheels</button>
+        <button class="pill-btn jelly" data-brand="Jada">Jada</button>
+        <button class="pill-btn jelly" data-brand="Majorette">Majorette</button>
+        <button class="pill-btn jelly" data-brand="Mini GT">Mini GT</button>
+        <button class="pill-btn jelly" data-brand="Gundam">Gundam</button>
+        <button class="pill-btn jelly" data-brand="Action Figure">Action Figure</button>
+      </div>
+    </section>
+
+    <!-- Grid Katalog -->
+    <main class="catalog-grid" id="catalog-grid"></main>
+  </div>
+
+  <!-- Modal Tambah / Edit Item -->
+  <div class="modal-backdrop" id="item-modal" hidden>
+    <div class="modal-card">
+      <h2 id="modal-title">Tambah Item Baru</h2>
+      <form id="item-form">
+        <input type="hidden" id="item-id" />
+
+        <div class="form-group">
+          <label for="item-name">Nama Item</label>
+          <input type="text" id="item-name" placeholder="Contoh: Toyota Supra F&F" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Brand / Kategori</label>
+            <div class="chip-group" id="form-brand-chips">
+              <button type="button" class="chip-btn active jelly" data-value="Hot Wheels">Hot Wheels</button>
+              <button type="button" class="chip-btn jelly" data-value="Jada">Jada</button>
+              <button type="button" class="chip-btn jelly" data-value="Majorette">Majorette</button>
+              <button type="button" class="chip-btn jelly" data-value="Mini GT">Mini GT</button>
+              <button type="button" class="chip-btn jelly" data-value="Gundam">Gundam</button>
+              <button type="button" class="chip-btn jelly" data-value="Action Figure">Action Figure</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Status</label>
+            <div class="chip-group" id="form-status-chips">
+              <button type="button" class="chip-btn active jelly" data-value="Koleksi">Koleksi</button>
+              <button type="button" class="chip-btn jelly" data-value="Wishlist">Wishlist</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="form-group">
+            <label for="item-scale">Skala / Grade</label>
+            <input type="text" id="item-scale" placeholder="1/64 atau HG 1/144" />
+          </div>
+          <div class="form-group">
+            <label for="item-price">Harga (Rp)</label>
+            <input type="number" id="item-price" placeholder="125000" min="0" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="item-image">Path / URL Foto (Opsional)</label>
+          <input type="text" id="item-image" placeholder="images/diecast/supra.jpg atau URL foto" />
+        </div>
+
+        <div class="form-group">
+          <label for="item-notes">Catatan</label>
+          <input type="text" id="item-notes" placeholder="Carded, loose, atau target hunting..." />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="action-btn jelly" id="btn-close-modal">Batal</button>
+          <button type="submit" class="action-btn pastel-blue-btn jelly">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
