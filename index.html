@@ -37,14 +37,6 @@
         </div>
       </div>
 
-      <div class="section-head-row">
-        <h2 class="section-title">Pilih Rak Merek</h2>
-        <button type="button" class="add-fab-inline pastel-blue-btn jelly" onclick="openAddModal()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Tambah Item
-        </button>
-      </div>
-
       <div class="brand-tiles-grid" id="brand-tiles-grid"></div>
     </section>
 
@@ -87,23 +79,105 @@
         </div>
 
         <div class="search-row">
-          <input type="text" id="search-input" placeholder="Cari nama, skala, atau catatan..." />
+          <input type="text" id="search-input" placeholder="Cari item..." />
+
+          <button type="button" class="sort-trigger jelly" id="btn-view-mode" title="Ganti Tampilan (Grid / Compact / List)" aria-label="Ganti Tampilan">
+            <svg id="view-mode-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+          </button>
+
+          <!-- Filter Kondisi Custom Dropdown -->
+          <div class="custom-sort" id="custom-cond-filter">
+            <button type="button" class="sort-trigger jelly" id="cond-filter-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              <span id="cond-filter-label">Kondisi</span>
+              <svg class="sort-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+
+            <div class="sort-menu" id="cond-filter-menu" role="listbox" hidden>
+              <button type="button" class="sort-option active" data-condition="Semua">
+                <span>Semua Kondisi</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="sort-option" data-condition="Carded">
+                <span>Carded</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="sort-option" data-condition="Box / MIB">
+                <span>Box / MIB</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="sort-option" data-condition="Loose">
+                <span>Loose</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="sort-option" data-condition="Sudah Rakit">
+                <span>Sudah Rakit</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="sort-option" data-condition="Backlog">
+                <span>Backlog</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sortir Custom Dropdown -->
+          <div class="custom-sort" id="custom-sort">
+            <button type="button" class="sort-trigger jelly" id="sort-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+              <span id="sort-label">Terbaru</span>
+              <svg class="sort-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+
+            <div class="sort-menu" id="sort-menu" role="listbox" hidden>
+              <button type="button" class="sort-option active" data-sort="newest">
+                <span>Terbaru</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="sort-option" data-sort="price-desc">
+                <span>Termahal</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="sort-option" data-sort="price-asc">
+                <span>Termurah</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="sort-option" data-sort="name-asc">
+                <span>Nama A–Z</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
       <main class="catalog-grid" id="catalog-grid"></main>
     </section>
 
-    <!-- PAGE 2: RINCIAN KELUAR DUIT -->
+    <!-- PAGE 2: RINCIAN PENGELUARAN -->
     <section class="app-page" id="page-expenses" hidden>
       <header class="page-header">
-        <h1>Rincian Keluar Duit</h1>
-        <p>Rekap pengeluaran hobi per merek &amp; item</p>
+        <h1>Rincian Pengeluaran</h1>
+        <p>Rekap alokasi dana &amp; riwayat pembelian koleksi</p>
       </header>
+
+      <div class="expense-filter-bar">
+        <span class="expense-filter-label">Periode Belanja</span>
+        <div class="custom-sort" id="expense-month-dropdown">
+          <button type="button" class="sort-trigger jelly" id="expense-month-trigger" aria-haspopup="listbox" aria-expanded="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span id="expense-month-label">Semua Waktu</span>
+            <svg class="sort-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="sort-menu" id="expense-month-menu" role="listbox" hidden></div>
+        </div>
+      </div>
 
       <div class="kpi-grid two-col-kpi">
         <div class="kpi-card pastel-mint">
-          <span class="kpi-label">Total Sudah Keluar</span>
+          <span class="kpi-label" id="exp-total-label">Total Pengeluaran</span>
           <strong class="kpi-value" id="exp-total">Rp 0</strong>
           <span class="kpi-sub" id="exp-count">0 item dibeli</span>
         </div>
@@ -114,13 +188,55 @@
         </div>
       </div>
 
+      <div class="settings-card" id="expense-calendar-card">
+        <div class="cal-card-header">
+          <div>
+            <h2>Kalender Belanja</h2>
+            <p class="settings-desc" id="cal-month-sub" style="margin-bottom:0;">Tap tanggal bertanda untuk filter</p>
+          </div>
+          <div class="cal-ym-selectors">
+            <div class="custom-sort" id="cal-month-dropdown">
+              <button type="button" class="sort-trigger jelly" id="cal-month-trigger" aria-haspopup="listbox" aria-expanded="false">
+                <span id="cal-month-label">Nov</span>
+                <svg class="sort-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="sort-menu ym-dropdown-menu" id="cal-month-menu" role="listbox" hidden></div>
+            </div>
+
+            <div class="custom-sort" id="cal-year-dropdown">
+              <button type="button" class="sort-trigger jelly" id="cal-year-trigger" aria-haspopup="listbox" aria-expanded="false">
+                <span id="cal-year-label">2026</span>
+                <svg class="sort-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="sort-menu ym-dropdown-menu" id="cal-year-menu" role="listbox" hidden></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cal-weekdays">
+          <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+        </div>
+        <div class="cal-days-grid" id="expense-cal-grid"></div>
+
+        <div class="cal-selected-bar" id="cal-selected-bar" hidden>
+          <span id="cal-selected-text">Filter: 30 Nov 2026</span>
+          <button type="button" class="cal-clear-btn jelly" id="btn-clear-cal-day">Reset Tanggal</button>
+        </div>
+      </div>
+
       <div class="settings-card">
         <h2>Porsi Pengeluaran per Merek</h2>
         <div class="breakdown-list" id="expense-breakdown"></div>
       </div>
 
       <div class="settings-card">
-        <h2>Daftar Belanja (Termahal ke Termurah)</h2>
+        <div class="history-card-head">
+          <h2>Timeline &amp; Daftar Belanja</h2>
+          <div class="status-switch two-col-switch compact-switch" id="expense-view-switch">
+            <button type="button" class="switch-btn active jelly" data-view="timeline">Timeline</button>
+            <button type="button" class="switch-btn jelly" data-view="price">Termahal</button>
+          </div>
+        </div>
         <div class="expense-history-list" id="expense-history"></div>
       </div>
     </section>
@@ -234,6 +350,86 @@
           </div>
         </div>
 
+        <div class="form-group" id="condition-form-group">
+          <label>Kondisi / Status Rakitan</label>
+          <input type="hidden" id="item-condition" value="" />
+          <div class="custom-dropdown" id="condition-dropdown">
+            <button type="button" class="dropdown-trigger jelly" id="condition-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span id="condition-label">Pilih kondisi (opsional)...</span>
+              <svg class="dropdown-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+
+            <div class="dropdown-menu" id="condition-menu" role="listbox" hidden>
+              <button type="button" class="dropdown-option active" data-value="">
+                <span>Tanpa Keterangan</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="dropdown-option" data-value="Carded">
+                <span>Carded</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="dropdown-option" data-value="Box / MIB">
+                <span>Box / MIB</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="dropdown-option" data-value="Loose">
+                <span>Loose</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="dropdown-option" data-value="Sudah Rakit">
+                <span>Sudah Rakit</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="dropdown-option" data-value="Backlog">
+                <span>Backlog (Belum Rakit)</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" id="buy-date-form-group">
+          <label>Tanggal Beli</label>
+          <input type="hidden" id="item-buy-date" value="" />
+          <div class="custom-datepicker" id="custom-datepicker">
+            <button type="button" class="dropdown-trigger jelly" id="datepicker-trigger" aria-expanded="false">
+              <span class="dp-trigger-left">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span id="datepicker-label">Pilih tanggal beli...</span>
+              </span>
+              <svg class="dropdown-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+
+            <div class="datepicker-popover" id="datepicker-popover" hidden>
+              <div class="dp-header">
+                <div class="custom-sort" id="dp-month-dropdown">
+                  <button type="button" class="sort-trigger jelly" id="dp-month-trigger" aria-haspopup="listbox" aria-expanded="false">
+                    <span id="dp-month-label">November</span>
+                    <svg class="sort-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                  <div class="sort-menu ym-dropdown-menu" id="dp-month-menu" role="listbox" hidden></div>
+                </div>
+
+                <div class="custom-sort" id="dp-year-dropdown">
+                  <button type="button" class="sort-trigger jelly" id="dp-year-trigger" aria-haspopup="listbox" aria-expanded="false">
+                    <span id="dp-year-label">2026</span>
+                    <svg class="sort-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                  <div class="sort-menu ym-dropdown-menu" id="dp-year-menu" role="listbox" hidden></div>
+                </div>
+              </div>
+              <div class="cal-weekdays dp-weekdays">
+                <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+              </div>
+              <div class="dp-days-grid" id="dp-days-grid"></div>
+              <div class="dp-footer">
+                <button type="button" class="dp-foot-btn jelly" id="dp-clear-btn">Kosongkan</button>
+                <button type="button" class="dp-foot-btn dp-today-btn jelly" id="dp-today-btn">Hari Ini</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="two-col">
           <div class="form-group">
             <label for="item-scale">Skala / Grade</label>
@@ -241,7 +437,7 @@
           </div>
           <div class="form-group">
             <label for="item-price">Harga (Rp)</label>
-            <input type="number" id="item-price" placeholder="125000" min="0" required />
+            <input type="text" inputmode="numeric" id="item-price" placeholder="125,000" required />
           </div>
         </div>
 
@@ -271,6 +467,46 @@
           <button type="submit" class="action-btn pastel-blue-btn jelly">Simpan</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL ITEM -->
+  <div class="modal-backdrop" id="detail-modal" hidden>
+    <div class="modal-card detail-modal-card">
+      <button type="button" class="detail-close-btn jelly" id="btn-close-detail" aria-label="Tutup">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="detail-hero-img">
+        <img id="detail-img" src="" alt="Foto Item" />
+        <span class="badge-status" id="detail-badge">Koleksi</span>
+      </div>
+      <div class="detail-info-body">
+        <div class="detail-kicker" id="detail-kicker">Hot Wheels • 1/64</div>
+        <h2 id="detail-name">Nama Item</h2>
+
+        <div class="detail-spec-grid" id="detail-spec-grid">
+          <div class="spec-item spec-price" id="spec-price-box">
+            <span class="spec-label" id="detail-price-label">Harga Beli</span>
+            <strong class="spec-val" id="detail-price">Rp 0</strong>
+          </div>
+          <div class="spec-item spec-cond" id="spec-cond-box" hidden>
+            <span class="spec-label">Kondisi</span>
+            <strong class="spec-val" id="detail-condition">Carded</strong>
+          </div>
+          <div class="spec-item" id="spec-date-box" hidden>
+            <span class="spec-label">Tanggal Beli</span>
+            <strong class="spec-val" id="detail-buy-date">28 Nov 2026</strong>
+          </div>
+        </div>
+
+        <p class="detail-notes-box" id="detail-notes">Tidak ada catatan.</p>
+
+        <div class="detail-actions-row">
+          <button type="button" class="action-btn pastel-mint-btn jelly" id="btn-detail-buy" hidden>Kebeli</button>
+          <button type="button" class="action-btn pastel-blue-btn jelly" id="btn-detail-edit">Edit</button>
+          <button type="button" class="action-btn pastel-rose-btn jelly" id="btn-detail-del">Hapus</button>
+        </div>
+      </div>
     </div>
   </div>
 
